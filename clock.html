@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Always-on smart desk & wall clock with live weather, timers, stopwatch, and alarms for repurposed smartphones." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%23000000'/%3E%3Ccircle cx='256' cy='256' r='200' fill='none' stroke='%23f59e0b' stroke-width='32'/%3E%3Cpath d='M256 128v128l96 56' stroke='%23f59e0b' stroke-width='28' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='256' cy='256' r='18' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" href="./favicon.ico" />
   <link rel="manifest" href="./clock-manifest.json" />
   <title>Smart Clock OS - Always-On Landscape Display</title>
 
@@ -259,9 +261,13 @@
       transition: opacity 0.35s ease, filter 0.35s ease;
     }
 
-    /* Floating Persistent Night Mode Exit Switch */
+    /* Floating Persistent Night Mode Exit Switch (Always Fixed to Top-Left) */
     #floatingNightModeExit {
-      opacity: 0.6;
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: auto !important;
+      opacity: 0.65;
       transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
       box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
     }
@@ -428,6 +434,9 @@
         <button id="btnDimmer" title="Toggle Night Dimmer" class="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition cursor-pointer">
           🌙
         </button>
+        <button id="btnHeaderTheme" title="Accent Theme & Color Palette (C)" class="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition cursor-pointer">
+          🎨
+        </button>
         <button id="btnFullscreen" title="Toggle Browser Fullscreen (F11 / Double-tap)" class="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition cursor-pointer">
           ⛶
         </button>
@@ -555,7 +564,7 @@
   <!-- FLOATING PERSISTENT NIGHT MODE EXIT SWITCH -->
   <!-- Always slightly visible in night mode so user can easily tap to restore -->
   <!-- ======================================================================= -->
-  <button id="floatingNightModeExit" title="Exit Night Mode (Switch back to normal brightness)" class="hidden fixed top-3 right-3 sm:top-4 sm:right-4 z-40 items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-amber-500/50 hover:border-amber-400 text-amber-300 hover:text-amber-200 text-xs font-semibold shadow-xl backdrop-blur-md cursor-pointer select-none">
+  <button id="floatingNightModeExit" title="Exit Night Mode (Switch back to normal brightness)" class="hidden fixed top-3 left-3 sm:top-4 sm:left-4 z-40 items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-amber-500/50 hover:border-amber-400 text-amber-300 hover:text-amber-200 text-xs font-semibold shadow-xl backdrop-blur-md cursor-pointer select-none">
     <span class="text-sm">☀️</span>
     <span class="font-sans text-xs">Exit Night</span>
   </button>
@@ -706,30 +715,74 @@
         </button>
       </div>
 
-      <!-- Color Theme Presets -->
-      <div class="space-y-2">
-        <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Accent Theme Color</label>
-        <div class="grid grid-cols-5 gap-2">
-          <button class="themeBtn p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition" data-color="#f59e0b" data-name="Amber">
+      <!-- Color Theme Presets & Custom Palette -->
+      <div id="sectionThemeColors" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span>🎨</span> Accent Theme & Color Palette
+          </label>
+          <span id="currentThemeName" class="text-[11px] text-zinc-500 font-mono">Current: Custom</span>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <button class="themeBtn p-2.5 sm:p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition cursor-pointer" data-color="#f59e0b" data-name="Amber">
             <span class="w-5 h-5 rounded-full bg-amber-500 shadow-md"></span>
             <span class="text-[10px] text-zinc-400">Amber</span>
           </button>
-          <button class="themeBtn p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition" data-color="#38bdf8" data-name="Cyan">
+          <button class="themeBtn p-2.5 sm:p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition cursor-pointer" data-color="#38bdf8" data-name="Cyan">
             <span class="w-5 h-5 rounded-full bg-sky-400 shadow-md"></span>
             <span class="text-[10px] text-zinc-400">Cyan</span>
           </button>
-          <button class="themeBtn p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition" data-color="#10b981" data-name="Emerald">
+          <button class="themeBtn p-2.5 sm:p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition cursor-pointer" data-color="#10b981" data-name="Emerald">
             <span class="w-5 h-5 rounded-full bg-emerald-500 shadow-md"></span>
             <span class="text-[10px] text-zinc-400">Green</span>
           </button>
-          <button class="themeBtn p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition" data-color="#f8fafc" data-name="White">
-            <span class="w-5 h-5 rounded-full bg-slate-100 shadow-md"></span>
-            <span class="text-[10px] text-zinc-400">White</span>
+          <button class="themeBtn p-2.5 sm:p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition cursor-pointer" data-color="#a855f7" data-name="Purple">
+            <span class="w-5 h-5 rounded-full bg-purple-500 shadow-md"></span>
+            <span class="text-[10px] text-zinc-400">Purple</span>
           </button>
-          <button class="themeBtn p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition" data-color="#ef4444" data-name="Night Red">
+          <button class="themeBtn p-2.5 sm:p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-zinc-500 transition cursor-pointer" data-color="#ef4444" data-name="Night Red">
             <span class="w-5 h-5 rounded-full bg-red-500 shadow-md"></span>
             <span class="text-[10px] text-zinc-400">Night</span>
           </button>
+          <!-- Custom Color Palette Button with 🎨 icon -->
+          <button id="btnCustomColor" class="themeBtn p-2.5 sm:p-3 rounded-xl border border-zinc-800 flex flex-col items-center gap-1.5 hover:border-amber-400 transition cursor-pointer relative" data-name="Custom">
+            <span id="customColorDot" class="w-5 h-5 rounded-full shadow-md flex items-center justify-center text-[10px]" style="background: conic-gradient(from 0deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);">🎨</span>
+            <span class="text-[10px] text-zinc-400 font-semibold">Custom</span>
+          </button>
+        </div>
+
+        <!-- Custom Color Palette Interactive Bar -->
+        <div class="p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+              <span>🎨</span> Custom Palette Picker
+            </span>
+            <div class="flex items-center gap-2">
+              <label for="customColorPicker" class="py-1 px-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-200 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+                <span id="customColorSwatch" class="w-3.5 h-3.5 rounded-full border border-white/30" style="background-color: var(--theme-color);"></span>
+                <span>Open Palette</span>
+              </label>
+              <input id="customColorPicker" type="color" value="#f59e0b" class="w-7 h-7 rounded-lg border-0 cursor-pointer bg-transparent p-0" />
+            </div>
+          </div>
+          <!-- Hex Code Input & Quick AMOLED Swatches -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs">
+              <span class="text-zinc-500 font-mono">HEX</span>
+              <input id="hexColorInput" type="text" maxlength="7" value="#F59E0B" class="w-20 bg-transparent text-white font-mono uppercase font-semibold focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #f59e0b;" data-color="#f59e0b" title="Amber"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #f43f5e;" data-color="#f43f5e" title="Rose Pink"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #a855f7;" data-color="#a855f7" title="Neon Purple"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #3b82f6;" data-color="#3b82f6" title="Electric Blue"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #06b6d4;" data-color="#06b6d4" title="Cyan"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #10b981;" data-color="#10b981" title="Emerald"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #84cc16;" data-color="#84cc16" title="Lime"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #eab308;" data-color="#eab308" title="Gold"></button>
+              <button class="quickColorBtn w-5 h-5 rounded-full transition cursor-pointer border border-transparent hover:scale-125" style="background-color: #f8fafc;" data-color="#f8fafc" title="Pure White"></button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1494,20 +1547,89 @@
     // -------------------------------------------------------------------------
     // 9. THEMES, DIMMER & SETTINGS
     // -------------------------------------------------------------------------
+    const customColorPicker = document.getElementById('customColorPicker');
+    const hexColorInput = document.getElementById('hexColorInput');
+    const customColorSwatch = document.getElementById('customColorSwatch');
+    const customColorDot = document.getElementById('customColorDot');
+    const currentThemeName = document.getElementById('currentThemeName');
+
+    const PRESET_THEMES = {
+      '#f59e0b': 'Amber Gold',
+      '#38bdf8': 'Cyan Sky',
+      '#10b981': 'Emerald Green',
+      '#a855f7': 'Neon Purple',
+      '#ef4444': 'Night Red'
+    };
+
+    function applyThemeColor(col, save = true) {
+      if (!col) return;
+      if (!col.startsWith('#')) col = '#' + col;
+      col = col.toLowerCase();
+
+      document.documentElement.style.setProperty('--theme-color', col);
+      document.documentElement.style.setProperty('--theme-glow', col + '40');
+      if (save) localStorage.setItem('smartclock_theme', col);
+
+      const upperHex = col.toUpperCase();
+      if (customColorPicker && /^#[0-9a-f]{6}$/i.test(col)) customColorPicker.value = col;
+      if (hexColorInput) hexColorInput.value = upperHex;
+      if (customColorSwatch) customColorSwatch.style.backgroundColor = col;
+      if (customColorDot) customColorDot.style.backgroundColor = col;
+
+      const themeLabel = PRESET_THEMES[col] || `Custom (${upperHex})`;
+      if (currentThemeName) currentThemeName.textContent = themeLabel;
+
+      // Update active highlight border on theme buttons
+      document.querySelectorAll('.themeBtn').forEach(btn => {
+        const btnCol = (btn.dataset.color || '').toLowerCase();
+        if (btnCol && btnCol === col) {
+          btn.classList.add('border-amber-400', 'bg-zinc-800/80');
+          btn.classList.remove('border-zinc-800');
+        } else if (btn.id === 'btnCustomColor' && !PRESET_THEMES[col]) {
+          btn.classList.add('border-amber-400', 'bg-zinc-800/80');
+          btn.classList.remove('border-zinc-800');
+        } else {
+          btn.classList.remove('border-amber-400', 'bg-zinc-800/80');
+          btn.classList.add('border-zinc-800');
+        }
+      });
+    }
+    window.applyThemeColor = applyThemeColor;
+
     document.querySelectorAll('.themeBtn').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (btn.id === 'btnCustomColor') {
+          if (customColorPicker) customColorPicker.click();
+          return;
+        }
         const col = btn.dataset.color;
-        document.documentElement.style.setProperty('--theme-color', col);
-        document.documentElement.style.setProperty('--theme-glow', col + '40');
-        localStorage.setItem('smartclock_theme', col);
+        if (col) applyThemeColor(col);
       });
     });
 
-    const savedTheme = localStorage.getItem('smartclock_theme');
-    if (savedTheme) {
-      document.documentElement.style.setProperty('--theme-color', savedTheme);
-      document.documentElement.style.setProperty('--theme-glow', savedTheme + '40');
+    if (customColorPicker) {
+      customColorPicker.addEventListener('input', (e) => applyThemeColor(e.target.value));
+      customColorPicker.addEventListener('change', (e) => applyThemeColor(e.target.value));
     }
+
+    if (hexColorInput) {
+      hexColorInput.addEventListener('input', (e) => {
+        let val = e.target.value.trim();
+        if (!val.startsWith('#')) val = '#' + val;
+        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+          applyThemeColor(val);
+        }
+      });
+    }
+
+    document.querySelectorAll('.quickColorBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.color) applyThemeColor(btn.dataset.color);
+      });
+    });
+
+    const savedTheme = localStorage.getItem('smartclock_theme') || '#f59e0b';
+    applyThemeColor(savedTheme, false);
 
     // Night Dimmer Mode (Soft Bedside Ambient Glow + Persistent Quick Exit Switch)
     let currentDim = false;
@@ -1640,7 +1762,7 @@
       lastClockTap = now;
     });
 
-    // Keyboard shortcuts: F for browser fullscreen, D for layout mode, N for night mode
+    // Keyboard shortcuts: F for browser fullscreen, D for layout mode, N for night mode, C for color palette
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key === 'f' || e.key === 'F') {
@@ -1649,6 +1771,10 @@
         setLayoutMode(currentLayout === 'fullscreen' ? 'dashboard' : 'fullscreen');
       } else if (e.key === 'n' || e.key === 'N') {
         toggleNightMode();
+      } else if (e.key === 'c' || e.key === 'C') {
+        openModal('settings');
+        const modalBody = document.querySelector('#modalSettings > div');
+        if (modalBody) modalBody.scrollTop = 0;
       }
     });
 
@@ -1661,6 +1787,14 @@
     document.getElementById('btnHeaderTimer').addEventListener('click', () => openModal('timer'));
     document.getElementById('btnHeaderStopwatch').addEventListener('click', () => openModal('stopwatch'));
     document.getElementById('btnHeaderAlarm').addEventListener('click', () => openModal('alarm'));
+    const btnHeaderTheme = document.getElementById('btnHeaderTheme');
+    if (btnHeaderTheme) {
+      btnHeaderTheme.addEventListener('click', () => {
+        openModal('settings');
+        const modalBody = document.querySelector('#modalSettings > div');
+        if (modalBody) modalBody.scrollTop = 0;
+      });
+    }
 
     // Battery API
     if ('getBattery' in navigator) {
@@ -1711,6 +1845,10 @@
       const initialTab = window.location.hash.replace('#', '').toLowerCase();
       if (initialTab === 'night') {
         setNightMode(true);
+      } else if (initialTab === 'theme' || initialTab === 'palette' || initialTab === 'color') {
+        openModal('settings');
+        const modalBody = document.querySelector('#modalSettings > div');
+        if (modalBody) modalBody.scrollTop = 0;
       } else if (modals[initialTab]) {
         openModal(initialTab);
       }
