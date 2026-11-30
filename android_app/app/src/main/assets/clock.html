@@ -42,6 +42,8 @@
       --theme-color: #f59e0b; /* Default Amber Gold */
       --theme-glow: rgba(245, 158, 11, 0.25);
       --dim-opacity: 1.0;
+      --shift-x: 0px;
+      --shift-y: 0px;
     }
 
     * {
@@ -113,8 +115,15 @@
     .border-b { border-bottom: 1px solid #27272a; }
     .border-t { border-top: 1px solid #27272a; }
     .bg-black { background-color: #000000 !important; }
+    .bg-transparent { background-color: transparent; }
+    .bg-zinc-800 { background-color: #27272a; }
+    .bg-zinc-800\/80 { background-color: rgba(39, 39, 42, 0.8); }
     .bg-zinc-900 { background-color: #18181b; }
+    .bg-zinc-900\/90 { background-color: rgba(24, 24, 27, 0.9); }
+    .bg-zinc-900\/80 { background-color: rgba(24, 24, 27, 0.8); }
+    .bg-zinc-900\/60 { background-color: rgba(24, 24, 27, 0.6); }
     .bg-zinc-950 { background-color: #09090b; }
+    .bg-amber-500\/25 { background-color: rgba(245, 158, 11, 0.25); }
     .text-white { color: #ffffff !important; }
     .text-zinc-100 { color: #f4f4f5; }
     .text-zinc-200 { color: #e4e4e7; }
@@ -212,7 +221,7 @@
       .sm\:justify-start { justify-content: flex-start !important; }
       .sm\:rounded-3xl { border-radius: 1.5rem !important; }
     }
-    button { font-family: inherit; }
+    button { font-family: inherit; background-color: transparent; color: inherit; }
 
 
     .font-num {
@@ -224,9 +233,10 @@
       text-shadow: 0 0 25px var(--theme-glow);
     }
 
-    /* Burn-in protection wrapper transform */
+    /* Burn-in protection wrapper transform (smooth 2.5s glide) */
     #burnInWrapper {
-      transition: transform 1.2s ease-in-out;
+      transform: translate(var(--shift-x, 0px), var(--shift-y, 0px));
+      transition: transform 2.5s ease-in-out, opacity 0.35s ease, filter 0.35s ease;
       will-change: transform;
     }
 
@@ -258,22 +268,22 @@
     body.night-mode #burnInWrapper {
       opacity: var(--dim-opacity, 0.22);
       filter: brightness(0.9);
-      transition: opacity 0.35s ease, filter 0.35s ease;
     }
 
-    /* Floating Persistent Night Mode Exit Switch (Always Fixed to Top-Left) */
+    /* Floating Persistent Night Mode Exit Switch (Always Fixed to Top-Left, with subtle drift) */
     #floatingNightModeExit {
       position: fixed;
       top: 14px;
       left: 14px;
       right: auto !important;
       opacity: 0.65;
-      transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transform: translate(calc(var(--shift-x, 0px) * 0.5), calc(var(--shift-y, 0px) * 0.5));
+      transition: transform 2.5s ease-in-out, opacity 0.3s ease, background-color 0.2s ease, border-color 0.2s ease;
       box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
     }
     #floatingNightModeExit:hover, #floatingNightModeExit:active {
       opacity: 1.0 !important;
-      transform: scale(1.04);
+      transform: translate(calc(var(--shift-x, 0px) * 0.5), calc(var(--shift-y, 0px) * 0.5)) scale(1.04);
       border-color: #f59e0b;
       box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
     }
@@ -328,8 +338,8 @@
     }
 
     body.mode-fullscreen #clockTime {
-      /* Massive edge-to-edge digits calibrated to fill screen cleanly */
-      font-size: clamp(6.5rem, 28vw, 58vh) !important;
+      /* Massive edge-to-edge digits calibrated with safe margin for ±16px burn-in drift */
+      font-size: clamp(5.5rem, 25vw, 55vh) !important;
       line-height: 0.9 !important;
       letter-spacing: -0.04em !important;
     }
@@ -553,7 +563,7 @@
     <footer class="hud-element flex items-center justify-between text-[11px] text-zinc-600 font-mono">
       <span>Always-On Fullscreen Clock • Tap anywhere to wake controls • Double-tap for browser fullscreen</span>
       <span class="flex items-center gap-2">
-        <span id="burnInIndicator" title="Pixel shift protection active">🔒 Pixel-Shift Protected</span>
+        <span id="burnInIndicator" title="Pixel shift protection active (±16px orbital drift every 1 min)">🔒 Pixel-Shift (±16px)</span>
         <span>•</span>
         <a href="./index.html" class="hover:text-zinc-400 transition" target="_blank">3D Enclosure Studio ↗</a>
       </span>
@@ -831,7 +841,7 @@
       <div class="space-y-2 pt-2 border-t border-zinc-900 text-xs text-zinc-400">
         <div class="flex items-center justify-between">
           <span>Anti-Burn-In Pixel Drift</span>
-          <span class="text-emerald-400 font-semibold">Every 3 Mins</span>
+          <span class="text-emerald-400 font-semibold">±16px Every 1 Min</span>
         </div>
         <div class="flex items-center justify-between">
           <span>Keep Screen Awake</span>
@@ -1095,19 +1105,40 @@
     updateClock();
 
     // -------------------------------------------------------------------------
-    // 4. ANTI-BURN-IN PIXEL SHIFT (Drifts display 1-2px every 3 minutes)
+    // 4. ANTI-BURN-IN PIXEL SHIFT (±16px X / ±14px Y orbital drift every 60s)
     // -------------------------------------------------------------------------
-    const burnInWrapper = document.getElementById('burnInWrapper');
+    const DRIFT_STEPS = 30;
+    const DRIFT_RANGE_X = 16;
+    const DRIFT_RANGE_Y = 14;
+    const DRIFT_INTERVAL_MS = 60000; // 1 minute
+
+    // Smooth 2:3 Lissajous wandering orbit across [-16..+16, -14..+14] px
+    const shiftDeltas = Array.from({ length: DRIFT_STEPS }, (_, i) => {
+      const t = (i / DRIFT_STEPS) * Math.PI * 2;
+      return [
+        Math.round(DRIFT_RANGE_X * Math.sin(2 * t)),
+        Math.round(DRIFT_RANGE_Y * Math.sin(3 * t))
+      ];
+    });
     let shiftIndex = 0;
-    const shiftDeltas = [
-      [0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [0, 2], [-2, 0], [0, -2]
-    ];
+
+    function applyPixelShift(stepIndex = shiftIndex) {
+      shiftIndex = ((stepIndex % shiftDeltas.length) + shiftDeltas.length) % shiftDeltas.length;
+      const [dx, dy] = shiftDeltas[shiftIndex];
+      document.documentElement.style.setProperty('--shift-x', `${dx}px`);
+      document.documentElement.style.setProperty('--shift-y', `${dy}px`);
+      const indicator = document.getElementById('burnInIndicator');
+      if (indicator) {
+        indicator.title = `Pixel shift active (±${DRIFT_RANGE_X}px every 1m • offset ${dx >= 0 ? '+' : ''}${dx}, ${dy >= 0 ? '+' : ''}${dy}px)`;
+      }
+      return [dx, dy];
+    }
+    window.applyPixelShift = applyPixelShift;
+    window.pixelShiftOrbit = shiftDeltas;
 
     setInterval(() => {
-      shiftIndex = (shiftIndex + 1) % shiftDeltas.length;
-      const [dx, dy] = shiftDeltas[shiftIndex];
-      burnInWrapper.style.transform = `translate(${dx}px, ${dy}px)`;
-    }, 180000); // 3 minutes
+      applyPixelShift(shiftIndex + 1);
+    }, DRIFT_INTERVAL_MS);
 
     // -------------------------------------------------------------------------
     // 5. LIVE WEATHER ENGINE (Open-Meteo API)
